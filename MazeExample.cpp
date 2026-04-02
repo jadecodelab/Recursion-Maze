@@ -22,8 +22,36 @@ using namespace std;
 */
 
 
-void SolveMaze(int row, int col, char maze[][100], int rowSz, int colSz, bool& foundEnd, string& finaldir, string currDir) {
+void SolveMaze(int row, int col, char maze[][100], int rowSize, int colSize, bool &foundEnd, string currDir, string &finalDir) {
+	if (foundEnd) // Base case: found the end
+		return;
 
+    if (row < 0 || col < 0) // Base case: bounds base case
+		return;
+
+	if (maze[row][col] == 'F')
+	{
+		foundEnd = true;
+		return;
+	}
+
+	if (maze[row][col] == '.') // Base case: already visited
+		return;
+
+	if (maze[row][col] == '@') // Base case: wall
+		return;
+
+	maze[row][col] = '.'; // put down a breadscrumb
+
+	SolveMaze(row - 1, col, maze, rowSize, colSize, foundEnd, currDir + "Up", finalDir); // Up
+	SolveMaze(row + 1, col, maze, rowSize, colSize, foundEnd, currDir + "Down", finalDir); // Down
+	SolveMaze(row, col - 1 , maze, rowSize, colSize, foundEnd, currDir + "Left", finalDir); // Left
+	SolveMaze(row, col + 1 , maze, rowSize, colSize, foundEnd, currDir + "Right", finalDir); // Right
+
+	// If i have explored all 4 directions and I did Not find the end,
+	// then I will pick yp the breadscrumb
+	if (!foundEnd)
+		maze[row][col] = ' ';
 }
 
 int main()
@@ -65,7 +93,7 @@ int main()
 
 	string finaldir = "";
 	string currDir = "";
-	SolveMaze(startRow, startCol, maze, rowSz, colSz, foundEnd, finaldir, currDir);
+	SolveMaze(startRow, startCol, maze, rowSz, colSz, foundEnd, currDir, finaldir);
 	
 	cout << "Directions: " << finaldir << endl;
 
